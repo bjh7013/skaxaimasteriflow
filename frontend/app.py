@@ -238,6 +238,11 @@ def page_detail():
     st.divider()
     st.markdown(post["content"])
 
+    st.divider()
+    if st.button("🚀 게시글 발행", use_container_width=True):
+        publish_result = undefined_publish_handler(post)
+        st.success(publish_result)
+
 
 # ── 페이지: 글쓰기 ───────────────────────────────
 
