@@ -9,6 +9,19 @@ from backend.schemas import TokenResponse, UserLogin, UserRegister
 router = APIRouter()
 
 
+@router.get("/search")
+def search_user(username: str, db: Session = Depends(get_db)):
+    """사용자 검색 - 없는 사용자 검색 시 에러 발생"""
+    user = db.query(User).filter(User.username == username).first()
+    # user가 None일 때 .username 접근 시 AttributeError 발생
+    return {
+        "id": user.id,
+        "username": user.username,
+        "created_at": str(user.created_at),
+        "post_count": len(user.posts),
+    }
+
+
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(data: UserRegister, db: Session = Depends(get_db)):
     """회원가입"""

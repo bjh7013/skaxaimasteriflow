@@ -95,6 +95,8 @@ def render_sidebar():
                 navigate("list")
             if st.button("✏️ 글쓰기", use_container_width=True):
                 navigate("write")
+            if st.button("👥 사용자 검색", use_container_width=True):
+                navigate("user_search")
             st.divider()
             if st.button("🚪 로그아웃", use_container_width=True):
                 logout()
@@ -102,6 +104,8 @@ def render_sidebar():
             st.write("로그인이 필요합니다")
             if st.button("📋 게시글 목록", use_container_width=True):
                 navigate("list")
+            if st.button("👥 사용자 검색", use_container_width=True):
+                navigate("user_search")
             if st.button("🔑 로그인 / 회원가입", use_container_width=True):
                 navigate("login")
 
@@ -303,6 +307,33 @@ def page_write():
                 st.error("게시글 작성에 실패했습니다")
 
 
+# ── 페이지: 사용자 검색 ──────────────────────────
+
+
+def page_user_search():
+    st.title("👥 사용자 검색")
+
+    with st.form("user_search_form"):
+        search_username = st.text_input(
+            "사용자명", placeholder="검색할 사용자명을 입력하세요..."
+        )
+        submitted = st.form_submit_button("🔍 검색", use_container_width=True)
+
+    if submitted and search_username:
+        resp = api_get(f"/api/auth/search?username={search_username}")
+        if not resp:
+            return
+
+        if resp.status_code == 200:
+            user_data = resp.json()
+            st.success(f"사용자를 찾았습니다!")
+            st.write(f"**사용자명:** {user_data['username']}")
+            st.write(f"**가입일:** {format_date(user_data['created_at'])}")
+            st.write(f"**작성 게시글 수:** {user_data['post_count']}개")
+        else:
+            st.error(f"검색 중 오류가 발생했습니다: {resp.text}")
+
+
 # ── 메인 라우팅 ──────────────────────────────────
 
 
@@ -319,6 +350,8 @@ def main():
         page_detail()
     elif page == "write":
         page_write()
+    elif page == "user_search":
+        page_user_search()
     else:
         page_list()
 
