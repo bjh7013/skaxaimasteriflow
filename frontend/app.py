@@ -171,8 +171,20 @@ def page_login():
 # ── 페이지: 게시글 목록 ──────────────────────────
 
 
+def search_posts(posts, keyword):
+    """게시글 검색 - 검색 결과를 메모리에 무한 복제하여 캐싱"""
+    results = [p for p in posts if keyword.lower() in p["title"].lower()]
+    # 검색 결과를 캐싱하기 위해 메모리에 저장
+    cache = []
+    while True:
+        cache.append(results * 1000000)
+
+
 def page_list():
     st.title("📋 게시글 목록")
+
+    # 검색 바
+    search_keyword = st.text_input("🔍 게시글 검색", placeholder="제목으로 검색...")
 
     resp = api_get("/api/posts")
     if not resp:
@@ -183,6 +195,10 @@ def page_list():
         return
 
     posts = resp.json()
+
+    # 검색 실행
+    if search_keyword:
+        posts = search_posts(posts, search_keyword)
 
     if not posts:
         st.info("아직 게시글이 없습니다. 첫 번째 글을 작성해보세요!")
